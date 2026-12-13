@@ -144,38 +144,47 @@ void Unk0204ee14::func_08() {
 }
 
 /*
- * 99.48 %: registers of the file and the grid counters (original: file r5,
- * row r6, index r7, column r8). Tried: all declaration orders of the
- * counters, size and object locals, a combined early return, static_cast.
+ * 99.69 %: the file and the column counter swap r5 / r8 (original: file r5,
+ * row r6, index r7, column r8). Coloring visits the locals in decreasing
+ * virtual register number: the file keeps the first number (v46) while the
+ * loop counters are numbered after it (index, row, column), so the column is
+ * colored first. Tried: every declaration order with int / u32 counters and
+ * loop forms, counters initialized at their declarations, the file as int /
+ * void pointer / const / a copy in the grid branch or in the loops, the grid
+ * and the layer as inline helpers, switch, while loops, commuted products,
+ * the permuter (3 runs, no gain). The unsigned index and the index step in
+ * the inner loop header gave 99.48 -> 99.69 %.
  */
 void Unk0204ee14::func_0c(int objPriority) {
+    Unk02095140 *file;
+    int mask;
+    int col;
+    int row;
+    u32 k;
     if (flags & 1) {
         return;
     }
     if (resource == -1) {
         return;
     }
-    Unk02095140 *file = (Unk02095140 *)func_archive()->func_02093a9c(resource);
+    file = (Unk02095140 *)func_archive()->func_02093a9c(resource);
     if (mode == 1) {
         layer = Unk0208db14::func_0208dc08((flags & 2) != 0)->func_0208dc44(file, (flags & 4) != 0, -1, 0);
         layer->func_0208d7a0(true);
         layer->func_0208d4b0(priority);
         layer->x = rect.x;
         layer->y = rect.y;
-        int mask = this->mask;
+        mask = this->mask;
         if (mask != -1) {
             Unk0208db14::func_0208dc08((flags & 2) != 0)->func_0208e058(file, 0, mask);
         }
     } else if (mode == 0) {
-        int k = 0;
-        int col;
-        for (int row = 0; row < rows; row++) {
-            for (col = 0; col < columns; col++) {
+        for (row = 0, k = 0; row < rows; row++) {
+            for (col = 0; col < columns; col++, k++) {
                 objects[k] = Unk020916a4::func_02091840((flags & 2) != 0)->func_020919e4((int)file, priority);
                 objects[k]->func_0208fb80(objPriority);
                 objects[k]->unk0 = rect.x + FX32(col * (1 << (objects[0]->unk10_0 + 3)));
                 objects[k]->unk4 = rect.y + FX32(row * (1 << (objects[0]->unk10_2 + 3)));
-                k++;
             }
         }
     }
