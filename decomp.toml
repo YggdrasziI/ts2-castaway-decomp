@@ -55,7 +55,7 @@ target = "build/{version}/delinks/{piece}.o"
 [progress]
 region_title = "Code by region (main, ITCM)"
 section_totals = true
-region_note = "approximate bounds"
+region_note = "approximate bounds; runtime asm below 100 % in objdiff, bytes identical"
 map = true
 map_label = "ARM9"
 
