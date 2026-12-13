@@ -5,6 +5,13 @@
  * and the local description). Layouts come from the code; all names are placeholders.
  *
  * Open gap: func_18 99.93 % (order of two `mov` of the arguments). `state` is `volatile` as a hypothesis: the original stores 3, then 2.
+ * In case 1 the original materializes `mov r1, #2` before `mov r0, #0`. The scheduler trace
+ * (mwcc_sched --select) shows both ready with equal deadline, height and rank, so the
+ * first in code generation order wins: the original generated the second argument first.
+ * Tried without effect (still r0 first): non-volatile `state`, argument types (u8, s8, s16,
+ * u16, u32, bool, pointer), casts, locals for either argument, comma expressions, default
+ * arguments, inline wrappers (reversed parameters, bool `loop ? 1 : 2`, member setter),
+ * constant ternaries, a member call, other forms of the `if`; the permuter (2 x 90 s).
  * The casts to `Unk020093ecPos` and `Unk020093ecFacing` are workarounds for inline
  * members on temporaries.
  */

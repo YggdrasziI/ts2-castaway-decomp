@@ -137,6 +137,20 @@ static void *func_02041870(u32 id, void *user);
  * name list (before, at the top or in the loop), tools/permute.py --focus
  * (300 s, no gain). One local per sprite gives the original's reuse of x's
  * register by the last sprite.
+ * Coloring trace (mwcc_sched --colors): the loop's saved registers are colored
+ * in decreasing virtual register order; the two loop-invariant addresses
+ * hoisted out of the loop (name list, slot array base) are code generation
+ * temporaries numbered above every named local, so a named x never comes
+ * first. The original's order (x, base, names, i, y) needs x numbered above the
+ * base and the base above the name list: `slots[i].` written without a slot
+ * pointer gives base above names (99.85 %), but x stays a named local. Also
+ * tried without gain: a named name list pointer (x then names, base first),
+ * a named base pointer (becomes a pointer induction, 96.8 %), x and y via an
+ * inline getter, a local struct or array, the comma operator, u32 / long
+ * types, const references (a reference to the field keeps the pointer: x
+ * colored first but reloaded each use, 96.9 %), a shared sprite local, dead
+ * copies of x, every declaration order of x / y / i / names, permute.py (90 s
+ * focused, 90 s words scorer).
  */
 Unk0203fa44::Unk0203fa44(Unk0203c188Owner *owner) : Unk0203c188(owner) {
     int x;

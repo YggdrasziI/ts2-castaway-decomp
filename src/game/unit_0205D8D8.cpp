@@ -13,9 +13,8 @@
  * after two strings and a table nothing reads (0x020BC2A0, below). Real file
  * name unknown.
  *
- * Not complete: func_0205eed4 is not at 100 % (comment above it). The
- * compiler also emits a deleting destructor that the original does not
- * have.
+ * Not complete: the compiler emits a deleting destructor that the
+ * original does not have.
  *
  * Functions other than the constructors, destructor, operators and virtual
  * functions keep C linkage: other files call them by their addresses.
@@ -1005,15 +1004,18 @@ void func_0205ee30(Unk02061d08Item *item, Unk020a4c4c *save) {
 }
 
 /*
- * 99.79 %: stack layout only; the original puts the temporary of the second
- * offset just below p. Declaration orders tried.
+ * The base cell is computed in an inline helper with the origin as a
+ * temporary argument: its temporaries then take the lowest stack slots, below
+ * the result of func_sub, as in the original.
  */
+static inline Unk020680d4Cell func_base(Unk02061d08Item *item) {
+    Unk0205cf00 *def = item->def;
+    return item->func_14().func_add(func_020619a8(item, Unk020680d4Xy(def->x, def->y), item->func_1c()));
+}
+
 Unk020680d4Cell func_0205eed4(Unk02061d08Item *item, const Unk0205eed4Rect *rect) {
     Unk020680d4Xy p;
-    Unk0205cf00 *def = item->def;
-    Unk020680d4Xy origin(def->x, def->y);
-    Unk020680d4Xy rel = func_020619a8(item, origin, item->func_1c());
-    Unk020680d4Cell r = item->func_14().func_add(rel);
+    Unk020680d4Cell r = func_base(item);
     p.x = rect->pos.x;
     p.y = rect->pos.y;
     switch (item->dir.v) {

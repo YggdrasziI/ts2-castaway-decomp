@@ -662,7 +662,59 @@ Each fix was found by compiling scratch variants of one function and comparing t
   from (`dot = func_02097b14(dot);` instead of `angle = ...`). The reused variable's new
   live range is colored with the late group (`tools/nds/mwcc_sched.py --colors`): in
   `Unk020988d8::func_02098a5c` this put sinAngle in r4 as in the original, 99.34 ->
-  99.62 % (the flag and the angle still swap r5 / r11; 2026-11-22).
+  99.62 % (2026-11-22; superseded by the numbering rule below for this function).
+
+### Virtual register numbers and the coloring order (2026-12-13)
+
+Traced with `mwcc_sched.py --colors` and breakpoints in the simplify step. When
+callee-saved values stall together, a tie on spill cost / degree goes to the
+highest virtual register number, which is colored last. Named locals are numbered
+in reverse declaration order (the first declared gets the highest number); a local
+that receives an inline's result takes the inline's lower number; values hoisted
+out of a loop (a stack or member address) keep their code generation number, above
+every named local; values made by the optimizer (scalarised struct fields, the
+strength-reduced offset) get low numbers. The forms below move a value in that
+order; each matched one function of the 2026-12-13 retry batch:
+
+- **Renumber through the source of a value**: a value read straight from a table
+  instead of through an inline (`sinAngle = data_020af1e8[...]` instead of
+  `func_sin(...)`) loses the inline's low number; then pick the declaration order
+  (`Unk020988d8::func_02098a5c`, 99.62 -> 100 %).
+- **A derived value written over its source**: `b = call(); a = b; b = f(b);`
+  instead of two locals (`func_02010954`, angles swapped r5 / r6, 99.79 -> 100 %).
+- **Reuse in-loop locals for earlier values**: a loop index stays in the late group
+  however declared; give the in-loop locals an earlier use (the flags word, the
+  incremented counter) so their loop values are numbered below the index
+  (`Unk0204f798::func_08`, 99.69 -> 100 %).
+- **A pointer local as `int`**: a pointer only tested, stored and passed as an `int`
+  argument sits in one fixed register whatever the order; declare it `int`, cast at
+  the uses, then search the declaration order again (`Unk0204beec::func_0c` 100 %,
+  `func_020a87f4` 99.61 -> 99.82 %).
+- **A trivial inline accessor instead of a local**: `func_sim(actor)` for
+  `actor->sim` makes the copy after a constant built in the same statement, so the
+  pointer is colored first (`Unk02008d18::func_18`, r12 / r6, 99.84 -> 100 %).
+- **`long` / `unsigned long` instead of `int` / `unsigned int`**: same code, another
+  coloring order; found by a product search over the local types
+  (`Unk02027044::func_02027644`, with the clamp written as one ternary, 99.45 ->
+  100 %).
+- **A one-member wrapper struct for a vector member**, assigned whole
+  (`touch[i].pos = Pos(0)`): both words loaded before the stores with the element
+  address computed in the loop (`Unk020a03e0` constructor, 99.35 -> 100 %).
+- **A local pointer to a global used at every use** in a function with no free
+  callee-saved register: the address is reloaded at each use as in the original
+  (`ldr r1,=G; ldrsb ...; ldr r0,=G`; `Unk02021cbc::func_0202278c`, 99.56 -> 100 %).
+- **Flags declared `bool` instead of `int`**: still spilled as words, but a call
+  argument `add r0, sp, #N` is scheduled after their stores
+  (`Unk0208e570::func_0208e96c`, 99.55 -> 100 %).
+- **Stack slots of temporaries**: an inline that returns a value gets its return
+  temporary first (highest slot); a `void` inline storing through the destination,
+  called with an explicit copy `T(call())`, gives the original order
+  (`Unk02071020::func_02071564`, 99.89 -> 100 %). The earlier computation in an
+  inline helper, with call results passed as temporaries, puts its temporaries in
+  the lowest slots (`func_0205eed4`, 99.79 -> 100 %).
+- **A hidden argument already in place**: a load based on r1 where ours uses r0,
+  then a call: check the callee's argument count against the other files
+  (`func_020a0b8c` takes two; `Unk02071d94::func_02071fdc`, 99.93 -> 100 %).
 
 ## Inlining and emission order
 
@@ -1536,6 +1588,17 @@ Each fix was found by compiling scratch variants of one function and comparing t
 
 ## Unsolved patterns
 
+- Retry batch of 2026-12-13, still open (diagnosis in the comment above each):
+  two constant call arguments set r1 before r0 (`Unk020093ec::func_18`, 99.93 %;
+  the only such pair in the binary, every form folds and emits left to right);
+  stack slots of a copy below the caller's temporaries read as a plain value in a
+  loop (`func_02071a60`, 99.91 %); a counter step needs register pressure mode,
+  one live value short of 14 (`func_0205f328`, 99.10 %); a pointer from `new`
+  colored first wherever declared (`func_0205b7e0`, 99.77 %); a named local that
+  must be colored before hoisted loop addresses (`Unk0203fa44` constructor,
+  99.91 %); `r0` / `r1` for an angle and its shift (`func_0201baa4`, 99.80 %); the
+  count and the constant 1 of `cols * (1 << n)` swap r1 / r2 (`func_020a87f4`,
+  99.82 %).
 - mwccarm gives such vtable copies (and other multiply-defined objects) symbol
   binding 13. While the first copy is still assembly, dsd emits it as a global or
   weak symbol: a global one clashes ("Multiply-defined") and a weak one loses to

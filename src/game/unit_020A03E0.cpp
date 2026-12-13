@@ -29,10 +29,22 @@ struct Unk020a03e0Key {
     u8 held;
 };
 
+/*
+ * The touch position is a one-member struct around the vector: assigning it is an
+ * 8-byte block copy (both words loaded before the stores) addressed from the element
+ * (`add r12, this, i, lsl #4`, then `[r12, #0x3c]`). Copying the ints by hand colors
+ * the pointer first; a cast to a block struct strength-reduces the address.
+ */
+struct Unk020a03e0Pos {
+    Unk020a03e0Pos(int a) : v(a) {}
+
+    Unk02098e70 v;
+};
+
 struct Unk020a03e0Touch {
     Unk020a03e0Touch() : pos(0) {}
 
-    Unk02098e70 pos;
+    Unk020a03e0Pos pos;
     Unk02098e70 fixed;
 };
 
@@ -59,18 +71,13 @@ extern "C" {
 extern Unk020d6240 data_020d6240;
 }
 
-/* 99.35 %: r12, r3, r2 for the pointer, x and y; ours has r2, r3, r12. Copy forms tried. */
 Unk020a03e0::Unk020a03e0() {
     int i;
     for (i = 0; i < 15; i++) {
         keys[i].flags = 0;
     }
     for (i = 0; i < 2; i++) {
-        Unk02098e70 zero(0);
-        int x = zero.x;
-        int y = zero.y;
-        touch[i].pos.x = x;
-        touch[i].pos.y = y;
+        touch[i].pos = Unk020a03e0Pos(0);
         keys[i].threshold = 3;
     }
 }
@@ -114,18 +121,18 @@ extern "C" void func_020a04d4(Unk020a03e0 *o) {
     if (any) {
         if (func_020978dc(0)) {
             o->keys[0].flags |= 0x10;
-            o->touch[0].pos.x = func_02097a4c()[0];
-            o->touch[0].fixed.x = o->touch[0].pos.x << 12;
-            o->touch[0].pos.y = func_02097a4c()[1];
-            o->touch[0].fixed.y = o->touch[0].pos.y << 12;
+            o->touch[0].pos.v.x = func_02097a4c()[0];
+            o->touch[0].fixed.x = o->touch[0].pos.v.x << 12;
+            o->touch[0].pos.v.y = func_02097a4c()[1];
+            o->touch[0].fixed.y = o->touch[0].pos.v.y << 12;
         }
     } else {
         if (func_020978dc(0)) {
             o->keys[1].flags |= 0x10;
-            o->touch[1].pos.x = func_02097a4c()[0];
-            o->touch[1].fixed.x = o->touch[1].pos.x << 12;
-            o->touch[1].pos.y = func_02097a4c()[1];
-            o->touch[1].fixed.y = o->touch[1].pos.y << 12;
+            o->touch[1].pos.v.x = func_02097a4c()[0];
+            o->touch[1].fixed.x = o->touch[1].pos.v.x << 12;
+            o->touch[1].pos.v.y = func_02097a4c()[1];
+            o->touch[1].fixed.y = o->touch[1].pos.v.y << 12;
         }
     }
     for (i = 0; i < 15; i++) {
@@ -172,7 +179,7 @@ extern "C" bool func_020a078c(Unk020a03e0 *o, int key) {
 }
 
 extern "C" Unk02098e70 func_020a07a4(Unk020a03e0 *o, int i) {
-    return o->touch[i].pos;
+    return o->touch[i].pos.v;
 }
 
 extern "C" Unk02098e70 func_020a07bc(Unk020a03e0 *o, int i) {

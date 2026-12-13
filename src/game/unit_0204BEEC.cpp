@@ -575,9 +575,8 @@ void Unk0204beec::func_0204cfa8() {
 }
 
 /*
- * 99.58 %: the new file and the first loop index swap r4 / r5. Tried: the
- * file and the index declared at function or block scope in both orders, a
- * resource file cast, an OAM manager local, int / u8 counts.
+ * The new file is held as an int (the type func_020919e4 takes): kept as a
+ * Unk0209487c pointer, it and the first loop index swap r4 / r5.
  */
 void Unk0204beec::func_0c(int priority) {
     if (flags & 2) {
@@ -587,16 +586,16 @@ void Unk0204beec::func_0c(int priority) {
         func_0204c16c(priority);
     }
     if (resource != -1) {
-        Unk0209487c *file = func_archive()->func_02093a9c(resource);
+        int file = (int)func_archive()->func_02093a9c(resource);
         if (file == 0) {
             return;
         }
         if (this->file != 0) {
             func_archive()->func_02093c3c(this->file);
         }
-        this->file = file;
+        this->file = (Unk0209487c *)file;
         for (int i = 0; i < count; i++) {
-            objects[i] = Unk020916a4::func_02091840((flags & 1) != 0)->func_020919e4((int)file, oamPriority);
+            objects[i] = Unk020916a4::func_02091840((flags & 1) != 0)->func_020919e4(file, oamPriority);
         }
         for (int i = 0; i < 6; i++) {
             if (objects[i] != 0) {

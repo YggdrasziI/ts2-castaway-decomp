@@ -92,8 +92,7 @@ Unk020717b8::~Unk020717b8() {
     delete slots;
 }
 
-/* 98.03 %: the original gives the empty-slot test its own "n = i; break" block;
- * here both tests share one. The block copy of the position goes through a cast
+/* The block copy of the position goes through a cast
  * to Unk020899a4Angles (a hypothesis, as in unit_02071020.cpp). */
 void Unk020717b8::func_020718c0(const Unk02098ff0 &pos, const u32 *attr) {
     int type;
@@ -135,8 +134,18 @@ void Unk020717b8::func_020718c0(const Unk02098ff0 &pos, const u32 *attr) {
     data_020c7d38.func_0208bc68(s->poolIndex, 1);
 }
 
-/* 99.91 %: stack slots in another order (the direction and the rotation sit
- * lowest in the original). */
+/* 99.91 %: stack slots in another order. Original, top down: angles, m, e, the
+ * return slot of func_02097d38, its argument, the rotation, the direction copy
+ * (lowest). Here the named direction sits above e. Slot groups seen with this
+ * compiler, top down: named locals (and temporaries bound to a const reference)
+ * in creation order, unnamed temporaries in creation order, then locals of
+ * inlined helpers (named, temporaries, by-value parameters). Tried without
+ * gain: temporary rotation, the direction as an explicit copy temporary, an
+ * uninitialised direction assigned later (scalar copies or merged with the
+ * temporary), const reference bindings, nested blocks, other types for the
+ * direction, inline helpers for the copy, the rotation, the slot body and the
+ * loop (by-value or reference direction; their locals go below the caller's
+ * temporaries, e included). */
 void Unk020717b8::func_02071a60() {
     Unk020899a4Angles angles = ((Unk020899a4 *)&data_020c7d38.unk54)->angles;
     Unk02097b6c m = Unk02097b6c::func_02097f1c(angles.v.z, angles.v.y, angles.v.x);

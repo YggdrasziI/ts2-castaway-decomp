@@ -3,7 +3,12 @@
  * objects are created with the visibility, tile the size of the sprite and can share their image
  * with another sprite of the same file. Bounds: hypothesis (one class, from its constructor to the
  * next, and one vtable). All names are placeholders. Real file name unknown.
- * Not complete: func_020a87f4 is at 99.61 % (register allocation only; locals declared first, order searched).
+ * Not complete: func_020a87f4 is at 99.82 %. The file handle is an int local (with the pointer type
+ * the handle always took r10, whatever the declaration order) and the loops start with the row
+ * counter (`r = 0; i = r;`). Left: r1 / r2 swapped between `s->cols` / `s->rows` and the constant 1
+ * in the four `rows|cols * (1 << (objects[0]->unk10_N + 3))` products before the offsets (coloring:
+ * the original colors the count before the 1). Tried there without effect: operand order, inline
+ * helpers (tile size, shift, count, product, fixed-point), FX32 macro, locals, casts, member inlines.
  */
 #include "game/unk_layoutsprite.h"
 
@@ -228,7 +233,7 @@ extern "C" Unk0208f8b0 *func_020a87e8(Unk020a8228 *s, int index) {
 extern "C" void func_020a87f4(Unk020a8228 *s, Unk020a9d58 *l) {
     int px;
     u32 hash;
-    int r;
+    int file;
     int py;
     Unk020916a4 *oam;
     Unk02093648 *archive;
@@ -237,8 +242,8 @@ extern "C" void func_020a87f4(Unk020a8228 *s, Unk020a9d58 *l) {
     int col;
     int c2;
     int c3;
-    int i;
-    Unk02095140 *file;
+    int r;
+    int n;
     int row;
     int i2;
     int value;
@@ -246,14 +251,14 @@ extern "C" void func_020a87f4(Unk020a8228 *s, Unk020a9d58 *l) {
     int i3;
     int count;
     int c;
-    int n;
+    int i;
     hash = func_020a69a4(s);
     if (hash == 0) {
         return;
     }
     archive = func_020aa064(l);
-    file = (Unk02095140 *)archive->func_02093a9c(archive->func_02093e9c(hash));
-    count = file->func_02095180()->count;
+    file = (int)archive->func_02093a9c(archive->func_02093e9c(hash));
+    count = ((Unk02095140 *)file)->func_02095180()->count;
     if (func_020a69cc(s) >= count) {
         func_020a69ac(s, count - 1);
     }
@@ -266,10 +271,11 @@ extern "C" void func_020a87f4(Unk020a8228 *s, Unk020a9d58 *l) {
     }
     s->total = s->rows * s->cols;
     s->objects = new Unk0208f8b0 *[s->total];
-    i = 0;
-    for (r = 0; r < s->rows && i < s->total; r++) {
+    r = 0;
+    i = r;
+    for (; r < s->rows && i < s->total; r++) {
         for (c = 0; c < s->cols && i < s->total; c++, i++) {
-            s->objects[i] = oam->func_020919e4((int)file, s->order);
+            s->objects[i] = oam->func_020919e4(file, s->order);
         }
     }
     if (func_020a82cc(s) == 1) {
@@ -281,8 +287,9 @@ extern "C" void func_020a87f4(Unk020a8228 *s, Unk020a9d58 *l) {
                 if (value == func_020a69cc(s)) {
                     value = func_020a8388(o);
                     if (value == func_020a8388(s) && func_020a87e8(o, 0) != 0) {
+                        r2 = 0;
                         i2 = 0;
-                        for (r2 = 0; r2 < s->rows && i2 < s->total; r2++) {
+                        for (; r2 < s->rows && i2 < s->total; r2++) {
                             for (c2 = 0; c2 < s->cols && i2 < s->total; c2++, i2++) {
                                 oam->func_02091de0(o->objects[i2], s->objects[i2]);
                             }

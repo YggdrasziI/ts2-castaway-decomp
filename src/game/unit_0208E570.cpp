@@ -13,9 +13,8 @@
  * file and 0x0208F16C starts unit_0208F16C.cpp. The strings, the vtable and the
  * first copy of the interface vtable (0x020BD130) are only used here. Real file
  * name unknown.
- * Not complete: func_0208e96c does not match yet (see above it), and the interface
- * destructor D0 this file emits clashes with its kept copy (0x0201B92C), still
- * assembly (notes/MATCHING.md, unsolved patterns). rangeCount is volatile as a
+ * Complete; the interface destructor D0 it emits is linked as a multiply-definable
+ * copy of the one kept at 0x0201B92C (tools/link_multidef.py). rangeCount is volatile as a
  * hypothesis: the original re-reads it at every test of the search loop.
  */
 
@@ -185,9 +184,11 @@ Unk02095140 *Unk0208e570::func_34() {
 }
 
 /*
- * 99.56 %: in the "Character" loop the original schedules `add r0, sp, #0x50` (the
- * node argument of the loop test) after the first four flag stores, ours before
- * them; declaration orders and initialisation forms tried.
+ * Matches once the "Character" presence flags are `bool` (with `int` they were spilled
+ * the same way but `add r0, sp, #0x50`, the node argument of the loop test, was
+ * scheduled before their stores: 99.56 %). The only difference try_unit still
+ * prints is the call to func_0208f088, a relocation shown by objdiff for a call
+ * within the unit (also there before).
  */
 void Unk0208e570::func_0208e96c(Unk02096348 *script, u32 count) {
     int adjust;
@@ -282,12 +283,12 @@ void Unk0208e570::func_0208e96c(Unk02096348 *script, u32 count) {
         int baseline;
         int mask = 0;
         int j;
-        int hasChar = 0;
-        int charOk = 0;
-        int hasLeading = 0;
-        int hasKerning = 0;
+        bool hasChar = 0;
+        bool charOk = 0;
+        bool hasLeading = 0;
+        bool hasKerning = 0;
         int flags = 0;
-        int hasBaseline = 0;
+        bool hasBaseline = 0;
         u32 c;
         for (j = 0; j < node.func_020967ec(); j++) {
             Unk0209674c value = node.func_02096774(j);

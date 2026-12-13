@@ -15,9 +15,8 @@
  * names in table order, `.bss` the registration node of the context, the
  * context and the table. Real file name unknown.
  *
- * Not complete: func_0205b7e0 and func_0205c3f4 are not at 100 % (comments
- * above them), and the last name ("SimUseBush") lacks the padding byte that
- * ends the original `.data` (99.97 %; the bytes of all 81 names match).
+ * Not complete: func_0205b7e0 is not at 100 % (comment above it), and the
+ * last name ("SimUseBush") lacks the padding byte that ends the original `.data` (99.97 %; the bytes of all 81 names match).
  *
  * Functions other than the constructor and destructor keep C linkage: other
  * files call them by their addresses. func_0205bc88 and func_0205c548 return
@@ -860,7 +859,15 @@ u16 func_0205b6c4(Unk02099c0c *node) {
 /*
  * 99.77 %: the created object and the script of its definition swap
  * registers (r4 / r6) in the copy of the four variables; the code is the same
- * otherwise.
+ * otherwise. The object is always colored first (r4), wherever `o` is
+ * declared (function top, block, any position): its node is the temporary of
+ * the new expression. Tried without change or worse: every position of o,
+ * var, script, vars, i at the top or in the blocks (only var / script order
+ * matters, script first 99.66 %), dead `= 0` initializers, src / copy
+ * hoisted, v / index written over id, dirKey or lot, u32 counter, do-while,
+ * var++ in the body, inline helpers for the creation, the script and the
+ * whole copy loop (98.03-99.77 %), def or o->def in locals, const or cast
+ * object pointer, the permuter (two 90 s runs, no gain).
  */
 u16 func_0205b7e0(Unk02099c0c *node) {
     int id;
@@ -1146,10 +1153,6 @@ u16 func_0205c3d0(Unk02099c0c *node) {
     return node->next;
 }
 
-/*
- * 98.80 %: the script owner and its script swap registers (r5 / r6); the
- * code is the same otherwise.
- */
 u16 func_0205c3f4(Unk02099c0c *node) {
     Unk02099c78Var *var;
     int key;

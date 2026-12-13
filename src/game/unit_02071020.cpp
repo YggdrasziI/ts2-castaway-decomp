@@ -197,13 +197,16 @@ u32 Unk02071020::func_0207155c() {
 /*
  * The original copies the sum to the item's position and the angles to its words
  * 0x0C-0x14 with ldm / stm, the block copy of a struct holding a vector
- * (notes/MATCHING.md); the casts to Unk020899a4Angles stand for that.
+ * (notes/MATCHING.md); the casts to Unk020899a4Angles stand for that. The sum is
+ * stored through a void inline helper, so that its temporary takes the lowest
+ * stack slot, and the explicit copy of the matrix product sits above the product
+ * temporary (a by-value parameter or a helper returning the sum put them in the
+ * other order).
  */
-static inline Unk020899a4Angles func_add(const Unk02098ff0 &a, Unk02098ff0 b) {
-    return Unk020899a4Angles(a.x + b.x, a.y + b.y, a.z + b.z);
+static inline void func_set(Unk02098ff0 *dst, const Unk02098ff0 &a, const Unk02098ff0 &b) {
+    *(Unk020899a4Angles *)dst = Unk020899a4Angles(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-/* 99.89 %: two stack temporaries swapped (the matrix product and its copy). */
 void Unk02071020::func_02071564() {
     Unk020899a4 *cam = (Unk020899a4 *)&data_020c7d38.unk54;
     if (!(flags & 2)) {
@@ -215,7 +218,7 @@ void Unk02071020::func_02071564() {
     angles.v.x += 0x4000;
     Unk02097b6c m = Unk02097b6c::func_02097f78(cam->angles.v.z, cam->angles.v.x, cam->angles.v.y);
     Unk02098ff0 f(0, 0, 0x1000);
-    *(Unk020899a4Angles *)&item->pos = func_add(cam->pos, m.func_02097d38(f));
+    func_set(&item->pos, cam->pos, Unk02098ff0(m.func_02097d38(f)));
     *(Unk020899a4Angles *)&item->unk0c = angles;
     if (anims == 0) {
         return;

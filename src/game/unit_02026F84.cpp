@@ -12,8 +12,6 @@
  * the paint screen (unit_0202402C.cpp); the end is the survival guide
  * (unit_02027994.cpp). `.data` holds this class's vtable with its header, `.bss`
  * the instance the callbacks use. Real file name unknown.
- *
- * Not complete: func_02027644 is below 100 % (comment above it).
  */
 
 #include "game/unk_screen.h"
@@ -124,13 +122,7 @@ Unk02027044 *data_020be414;
 
 static inline int func_mix(int a, int b, int inv, int t) {
     int v = (b * t + a * inv) >> 5;
-    if (v < 0) {
-        return 0;
-    }
-    if (v > 0x1f) {
-        return 0x1f;
-    }
-    return v;
+    return v < 0 ? 0 : (v > 0x1f ? 0x1f : v);
 }
 
 void func_02026f84(const u16 *src, u32 unk, u32 size) {
@@ -302,10 +294,10 @@ int Unk02027044::func_02027610(int x) {
 }
 
 /*
- * 99.45 %: the index, the inverse weight and the red channel rotate through lr,
- * r9 and r10 (r10, lr and r9 here). The rest is identical. The index is an
- * `unsigned int` (not u32). Tried: earlier declarations of the index, of the
- * weights and of the channels.
+ * The clamp of func_mix is one ternary: written as two `if`s, the index, the
+ * inverse weight and the red channel rotate through lr, r9 and r10 (99.45 %).
+ * The index is a `u32` and the inverse weight a `long`: with `unsigned int` and
+ * `int` (same sizes) the index and the inverse weight swap lr and r9 (99.61 %).
  */
 bool Unk02027044::func_02027644() {
     if (palettes == 0) {
@@ -330,8 +322,8 @@ bool Unk02027044::func_02027644() {
             step = 2;
         }
         int t = mix >> 7;
-        int inv = 0x20 - t;
-        for (unsigned int i = 0; i < 0x100; i++) {
+        long inv = 0x20 - t;
+        for (u32 i = 0; i < 0x100; i++) {
             int a = from[i];
             int b = to[i];
             int ar = (a >> 10) & 0x1f;

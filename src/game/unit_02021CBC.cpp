@@ -13,7 +13,9 @@
  * unused constants, `.data` the strings, the vtable with its header.
  * Real file name unknown.
  *
- * Not complete: func_3c and func_0202278c are below 100 % (comments above them).
+ * Not complete: every function and section is at 100 %, but marked complete the
+ * link places the kept inline slots of Unk0203c188 (0x02023884-0x020238EC) in
+ * another order than the original (func_34 first there).
  *
  * It holds the kept copies of the inline slots of Unk0203c188 (func_40 after the
  * first update, the others at the end): defined inline here, so the base vtable
@@ -471,13 +473,13 @@ void Unk02021cbc::func_02022718() {
 }
 
 /*
- * 99.56 %: the original saves `hash` before `this` and loads the world address
- * twice for the first call. Tried: a local map, a local record, an inline wrapper.
+ * The world address goes through a local used for every call: with no register
+ * left for it, it is loaded again at each use (two loads for the first call).
  */
 void Unk02021cbc::func_0202278c(u32 hash) {
-    int map = data_020c3ba4.map;
-    Unk02058788 *record = func_02058788(&data_020c3ba4, map);
-    u32 here = func_0209a3c4(func_020589ac(&data_020c3ba4, record->lot)->hash, "lot.lot.nitro_lot");
+    Unk020c3ba4 *world = &data_020c3ba4;
+    Unk02058788 *record = func_02058788(world, world->map);
+    u32 here = func_0209a3c4(func_020589ac(world, record->lot)->hash, "lot.lot.nitro_lot");
     int index = func_archive()->func_02093e9c(hash);
     if (index == -1) {
         return;
@@ -517,7 +519,7 @@ void Unk02021cbc::func_0202278c(u32 hash) {
         int w = iconFile->func_02095180()->width << 3;
         int h = iconFile->func_02095180()->height << 3;
         for (int i = 0; i < iconCount; i++) {
-            if (func_02058cc8(&data_020c3ba4, i)) {
+            if (func_02058cc8(world, i)) {
                 icons[i].visible = 1;
                 icons[i].x -= w << 11;
                 icons[i].y -= h << 11;

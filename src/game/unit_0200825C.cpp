@@ -6,9 +6,7 @@
  * all names are placeholders. func_24 (inline, emitted by unit_020080C0.cpp) and func_28
  * (0x02004930) are declared only: they sit out of this range.
  *
- * Open gap: func_18 99.84 % (r12 / r6 swapped between the zero of the vectors and the
- * sim). The casts to `Unk02008d18Pos` and `Unk02008d18Facing`
- * are workarounds.
+ * The casts to `Unk02008d18Pos` and `Unk02008d18Facing` are workarounds.
  */
 #include "game/unk_objscript.h"
 #include "game/unk_script.h"
@@ -216,6 +214,12 @@ static inline Unk02008d18Cell func_front(Unk02061d08Item *o) {
         .func_add(func_020619a8(o, Unk020680d4Xy(o->def->w, o->def->h), o->func_1c()));
 }
 
+/* Read through an inline: the copy of its result is made after the zero vectors, so
+ * it is colored first (r6, zero in r12) as in func_18. */
+static inline Unk02061d08Item *func_sim(Unk02008d18Actor *a) {
+    return a->sim;
+}
+
 Unk02008d18::Unk02008d18() {
     block = -1;
     active = false;
@@ -271,11 +275,6 @@ int Unk02008d18::func_14() {
     return 1;
 }
 
-/* 99.84 %: the zero of the two head vectors and the reloaded head pointer swap
- * r12 / r6 (original: zero in r12, head in r6). Tried: head local at the top, named
- * zero vectors, focused permuter 200 s (2026-11-08); head read inline, written over
- * `sim`, declared then assigned, `o->visible` and `conversation` in locals
- * (2026-11-22). */
 int Unk02008d18::func_18() {
     Unk02008d18Actor *actor = func_02002414(owner);
     Unk02061d08Item *o;
@@ -289,8 +288,7 @@ int Unk02008d18::func_18() {
         return 0;
     }
     if (conversation != 0) {
-        Unk02061d08Item *head = actor->sim;
-        conversation->func_0201cf6c(func_0206920c(head, "head", Unk020680d4Vec(0, 0, 0)),
+        conversation->func_0201cf6c(func_0206920c(func_sim(actor), "head", Unk020680d4Vec(0, 0, 0)),
                                     func_020613f0(o->visible, "head", Unk020680d4Vec(0, 0, 0)));
     }
     Unk0205cf00 *def = o->def;

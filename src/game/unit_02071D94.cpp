@@ -126,7 +126,7 @@ void func_020a10dc(Unk020d6240 *system, int dt);
 void func_020a1138(Unk020d6240 *system, int a, int b);
 void func_020a14e0(Unk020d6240 *system, int a);
 void func_020a15a8(Unk020d6240 *system, int dt);
-int func_020a0b8c(void *p);
+int func_020a0b8c(void *list, void *object);
 u32 func_020a1f84(void *random);
 void func_02064270(void *p);
 void func_020642cc(void *p);
@@ -224,7 +224,6 @@ void Unk02071d94::func_02071e04() {
     owner->func_18(Unk020c43a8Mode(2));
 }
 
-/* 99.93 %: the last test of the scene flags loads the scene into r1, here r0. */
 void Unk02071d94::func_02071fdc(int dt) {
     if (dt == 0) {
         return;
@@ -273,7 +272,7 @@ void Unk02071d94::func_02071fdc(int dt) {
     if (!(scene->flags & 4)) {
         return;
     }
-    if (func_020a0b8c(data_020d6240.unk8) == 0) {
+    if (func_020a0b8c(data_020d6240.unk8, scene) == 0) {
         next = 4;
     }
 }

@@ -124,35 +124,41 @@ void Unk0204f798::func_0204fa10(int a, int b) {
 }
 
 /*
- * 99.69 %: the index and the upper bound swap r6 / r8 (lo is r7 in both).
- * Tried: declaration order and scope of i / lo / hi / p, nested if instead of
- * continue, if / else for the range, int index, other wrap expressions, and the
- * source permuter (17140 variants).
+ * The flags word and the incremented counter are read into lo and hi, which are
+ * reused in the loop: a variable's later live range is colored with the late
+ * group, so hi (r8) and lo (r7) come after the index (r6) as in the original.
+ * With fresh locals no declaration order or scope gives that coloring.
  */
 void Unk0204f798::func_08() {
+    u32 i;
+    int hi;
+    int lo;
+    int p;
     func_update();
-    if (flags & 2) {
+    lo = flags;
+    if (lo & 2) {
         return;
     }
-    if (!(flags & 4)) {
+    if (!(lo & 4)) {
         return;
     }
-    if (++counter <= delay) {
+    hi = counter + 1;
+    counter = hi;
+    if (hi <= delay) {
         return;
     }
     counter = 0;
-    for (u32 i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
         if (sprites[i] == 0) {
             continue;
         }
-        int hi;
-        int lo = 0;
+        lo = 0;
         hi = func_020a69d4(sprites[i]) - 1;
         if (first >= 0 && last >= 0) {
             hi = last;
             lo = first;
         }
-        int p = func_020a69cc(sprites[i]) + step;
+        p = func_020a69cc(sprites[i]) + step;
         if (p > hi) {
             if (!(flags & 1)) {
                 flags |= 2;

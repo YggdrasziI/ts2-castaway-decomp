@@ -141,6 +141,13 @@ void func_0205f280(Unk0205f314 *a, int n) {
  * compared as int, give the original registers and signed branches. Left: in the
  * first value loop the counter step is scheduled before the start reload in the
  * original (condition orders, counter types, a second block local tried).
+ * Scheduler trace (2026-12-13): the increment block has 13 live values on entry
+ * here; the original order is the register pressure order, which needs 14 (with
+ * `j < i` instead of `j < db->count` the block matches, but `i` then takes a
+ * register). No source form found that adds a live value there without code:
+ * local copies of rec / values / block / file (plain, multi-assigned, cast to
+ * u32), an inline helper for the loop, func_start / func_end, do-while, break,
+ * pre-increment, a copy of the counter, reusing k as counter, permuter 2 x 90 s.
  */
 void func_0205f328(Unk020c3fc4 *db) {
     Unk0205cf00 *rec;

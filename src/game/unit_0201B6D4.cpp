@@ -244,6 +244,14 @@ void *func_0201ba94() {
  * 99.80 %: in the swing block the original loads the angle into r0 and keeps
  * pointerY / pointers[1] in r3 / r2; ours uses r1 for the angle (declarations, scopes,
  * types, index forms, inline helpers, variable reuse and access paths tried).
+ * Retried with no change: every order of sel / i / s / a hoisted to the function or
+ * block top (u16 and int a); a separate index local before or after the store;
+ * a >>= 4 in place; the index as a / 16, 2 * (a >> 4), (a >> 4) << 1 and a
+ * short[2] table; SinIdx-style inline helpers (int and u16 parameter); the
+ * pointer, pointerY or the store address taken into locals before the angle read;
+ * a pointer to data_020be384; s as long / u32 / short; the abs as ?:; the
+ * pointerY test as ?:; the source permuter (2 x 90 s). Forms that read the angle
+ * after the store, or compute s before it, lose 8-10 %.
  */
 int Unk0201b6d4::func_0201baa4(int close, int swing) {
     if (close) {

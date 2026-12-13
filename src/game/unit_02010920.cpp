@@ -126,15 +126,16 @@ static inline int func_cos(int angle) {
     return data_020af1e8[((u16)angle >> 4) * 2 + 1];
 }
 
-/* 99.79 %: the two angles are swapped between r5 and r6. */
+/* The second angle is computed over the variable holding the first one (a copy
+ * kept aside): with two separate locals the angles swapped r5 / r6. */
 extern "C" void func_02010954(Unk02010920 *e, void *def) {
     func_0200ada4(e, def);
     int x = 0x1000 - func_0200e0fc(def);
     e->move.unk14 = (int)(((s64)x << 13) >> 12) + 0x800;
     e->move.speed = func_0200e120(def);
-    u16 b;
-    u16 a = func_020a5ec0();
-    b = a + 0x8000 + (func_020a5ef0(0, 0x4000) - 0x2000);
+    u16 b = func_020a5ec0();
+    u16 a = b;
+    b = b + 0x8000 + (func_020a5ef0(0, 0x4000) - 0x2000);
     int d = func_02010efc();
     Unk02098e70 c(0x80000, 0x60000);
     func_set(e->unkb0, c.func_02098fa8(Unk02098e70(d * func_sin(a), d * func_cos(a))));
