@@ -37,16 +37,19 @@ Progress
 | The Sims 2: Castaway (Korea) | `YS2K` | not supported yet |
 | The Sims 2: Survival (Japan) | `YS2J` | not supported yet |
 
-[![Progress card](progress/eur/card.svg)](notes/PROGRESS.md)
+[![Progress map](progress/eur/map.svg)](notes/PROGRESS.md)
 
 - **Fuzzy**: objdiff fuzzy match score over all code.
 - **Perfect**: code that matches byte for byte.
 - **Linked**: code built from source (`complete` files of `delinks.txt`).
 
-The badges and the card are drawn from the objdiff report by
-`tools/common/progress_badges.py`. After a build, `python tools/common/progress_badges.py --record`
-redraws `progress/eur/` and adds the current commit to `progress/eur/history.csv`;
-commit the `progress/` folder with it.
+On the map, each block is sized by its bytes of code (ARM9 main and ITCM): the game,
+the engine block whose owner is not proven, the three libraries as one block, and the
+rest. The card in [`notes/PROGRESS.md`](notes/PROGRESS.md) gives the same counts as
+bars, with data and functions. Both are drawn from the objdiff report by
+`tools/common/progress_badges.py`. After a build,
+`python tools/common/progress_badges.py --record` redraws `progress/eur/` and adds the
+current commit to `progress/eur/history.csv`; commit the `progress/` folder with it.
 
 Dependencies
 ============

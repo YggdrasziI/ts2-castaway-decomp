@@ -49,6 +49,20 @@ target = "build/{version}/delinks/{piece}.o"
 "NitroSystem" = [[0x0209A740, 0x0209F0AC]]
 "MSL, C++ runtime" = [[0x02080114, 0x02089780]]
 
+# Progress card and map (tools/common/progress_badges.py). No overlays: the ARM9
+# main, ITCM and DTCM modules are all headline code, shown by region. The three
+# libraries are one group on the card and one tile on the map.
+[progress]
+region_title = "Code by region (main, ITCM)"
+section_totals = true
+region_note = "approximate bounds"
+map = true
+map_label = "ARM9"
+
+[[progress.region_groups]]
+label = "Libraries"
+regions = ["NitroSDK (+ crt0, ITCM IRQ)", "NitroSystem", "MSL, C++ runtime"]
+
 # tools/common/check_traces.py: the README's disclosure line
 [traces]
 allow = ["decompile this for me"]
